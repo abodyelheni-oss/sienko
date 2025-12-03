@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Scheduling - SoapFlow Factory</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css">
+</head>
+<body class="dashboard-layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-industry"></i>
+            <h2>SoapFlow</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+            <a href="inventory.html" class="nav-item"><i class="fas fa-boxes"></i><span>Inventory</span></a>
+            <a href="production.html" class="nav-item active"><i class="fas fa-industry"></i><span>Production</span></a>
+            <a href="orders.html" class="nav-item"><i class="fas fa-shopping-cart"></i><span>Orders</span></a>
+            <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+            <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn btn-secondary btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+                <h1>Production Scheduling</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="language-selector">
+                    <button class="lang-btn active" data-lang="en">EN</button>
+                    <button class="lang-btn" data-lang="ar">AR</button>
+                </div>
+                <div class="user-info">
+                    <span id="currentUser">Loading...</span>
+                    <span class="user-role" id="currentRole"></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div class="production-header">
+                <button class="btn btn-primary" id="addProductionBtn"><i class="fas fa-plus"></i> Schedule Production</button>
+            </div>
+
+            <div id="calendar"></div>
+
+            <div class="table-container mt-20">
+                <div class="table-header">
+                    <h2><i class="fas fa-list"></i> Production Schedule</h2>
+                    <div class="table-actions">
+                        <select id="filterStatus" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="scheduled">Scheduled</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="quality_check">Quality Check</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Batch #</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Shift</th>
+                            <th>Machine</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productionBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="productionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productionModalTitle">Schedule Production</h3>
+                <button class="close-modal" onclick="closeModal('productionModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="productionForm">
+                <div class="modal-body">
+                    <input type="hidden" id="productionId">
+                    <div class="form-group">
+                        <label for="batchNumber">Batch Number</label>
+                        <input type="text" id="batchNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productionProduct">Product</label>
+                        <select id="productionProduct" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productionQuantity">Quantity</label>
+                            <input type="number" id="productionQuantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productionDate">Date</label>
+                            <input type="date" id="productionDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productionShift">Shift</label>
+                            <select id="productionShift" required>
+                                <option value="morning">Morning</option>
+                                <option value="afternoon">Afternoon</option>
+                                <option value="night">Night</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="machineUsed">Machine</label>
+                            <input type="text" id="machineUsed" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="estimatedCost">Estimated Cost ($)</label>
+                        <input type="number" id="estimatedCost" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/production.js"></script>
+</body>
+</html>
